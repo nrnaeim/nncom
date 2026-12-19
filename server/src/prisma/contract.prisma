@@ -1,26 +1,19 @@
 // use prisma-8
 
-capabilities {
-  +postgres18
-  +postgresDriver
+enum Role {
+  @@type("pg/text@1")
+  Super = "super"
+  Admin = "admin"
+  User = "user"
 }
 
 model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
+  id        String   @id @onCreate(uuid(7)) @unique
   name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
-}
+  email     String   @unique
+  role      Role     @default(User)
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+  @@map("users")
 }
