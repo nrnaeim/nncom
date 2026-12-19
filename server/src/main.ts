@@ -12,6 +12,8 @@ async function bootstrap() {
     forbidNonWhitelisted: true
   }))
 
+
+
   const PORT = process.env.PORT ?? 3000
   await app.listen(PORT, () => log(`Server running on http://localhost:${PORT}`))
 
