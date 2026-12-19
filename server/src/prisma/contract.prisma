@@ -9,7 +9,7 @@ enum Role {
 
 model User {
   id        String   @id @onCreate(uuid(7)) @unique
-  name      String?
+  name      String
   email     String   @unique
   role      Role     @default(User)
   createdAt DateTime @default(now()) @onCreate(now())
