@@ -1,10 +1,13 @@
 import {
   IsEmail,
   IsEnum,
+  IsNotEmpty,
   IsPhoneNumber,
   IsString,
   Max,
+  MaxLength,
   Min,
+  MinLength,
 } from 'class-validator';
 import { ToLowerCase, Trim } from '../../../common/decorators.js';
 
@@ -16,23 +19,25 @@ export enum Role {
 
 export class CreateUserDto {
   @IsString()
-  @Min(2)
-  @Max(128)
+  @MinLength(2)
+  @MaxLength(128)
   name: string;
 
-  @IsEmail()
-  @Min(2)
-  @Max(128)
   @Trim()
+  @IsEmail()
+  @MinLength(4)
+  @MaxLength(128)
   @ToLowerCase()
   email: string;
 
+  @IsNotEmpty()
   @IsPhoneNumber('BD')
   phone: string;
 
+
   @IsString()
-  @Min(8)
-  @Max(128)
+  @MinLength(8)
+  @MaxLength(128)
   password: string;
 
   @IsEnum(Role)
