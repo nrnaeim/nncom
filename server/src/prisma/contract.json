@@ -45,7 +45,7 @@
                 }
               },
               "email": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -59,7 +59,14 @@
                 }
               },
               "name": {
-                "nullable": true,
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "phone": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -103,6 +110,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "phone": {
+                  "column": "phone"
                 },
                 "role": {
                   "column": "role"
@@ -148,7 +158,7 @@
                 "email": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
@@ -158,7 +168,12 @@
                 "name": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": true
+                  "nullable": false
+                },
+                "phone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
                 },
                 "role": {
                   "codecId": "pg/text@1",
@@ -201,6 +216,11 @@
                   "columns": [
                     "id"
                   ]
+                },
+                {
+                  "columns": [
+                    "phone"
+                  ]
                 }
               ]
             }
@@ -220,7 +240,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c69935011252a197e6db4400e6cb61f99f42a8c77d80e4653118cb433e8a69e6"
+    "storageHash": "000b9d50edb3f118fdb8ca78f8e7f60af5cb8b943304c69bcd0c11d5cf444a8e"
   },
   "execution": {
     "executionHash": "3f4e57fc1c12ebee12380ec7a12023a664f7ec95d5b7b0229436a2a55f7bb7b6",
