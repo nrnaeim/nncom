@@ -1,4 +1,5 @@
 import { IsEmail, IsEnum, IsPhoneNumber, IsString, Max, Min } from "class-validator"
+import { ToLowerCase, Trim } from "../../../common/decorators.js"
 
 export enum Role {
     Super = "super",
@@ -15,6 +16,8 @@ export class CreateUserDto {
     @IsEmail()
     @Min(2)
     @Max(128)
+    @Trim()
+    @ToLowerCase()
     email: string
 
     @IsPhoneNumber("BD")
