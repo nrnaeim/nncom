@@ -6,4 +6,4 @@ import { UserController } from './user.controller.js';
   controllers: [UserController],
   providers: [UserService],
 })
-export class UserModule { }
+export class UserModule {}
