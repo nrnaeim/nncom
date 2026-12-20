@@ -4,6 +4,7 @@ import { AppService } from './app.service.js';
 import { ConfigModule } from "@nestjs/config"
 import { TokenService } from './services/token.services.js';
 import { validateEnv } from './config/config.js';
+import { EnvServices } from './services/env.services.js';
 
 
 @Module({
@@ -14,6 +15,6 @@ import { validateEnv } from './config/config.js';
     })
   ],
   controllers: [AppController],
-  providers: [AppService, TokenService],
+  providers: [AppService, TokenService, EnvServices],
 })
 export class AppModule { }
