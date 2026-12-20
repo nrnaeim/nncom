@@ -23,6 +23,11 @@ export class CreateUserDto {
     @IsPhoneNumber("BD")
     phone: string
 
+    @IsString()
+    @Min(8)
+    @Max(128)
+    password: string
+
     @IsEnum(Role)
     role: Role
 }
