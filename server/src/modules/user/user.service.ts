@@ -7,8 +7,7 @@ import { UserRepository } from './user.repository.js';
 export class UserService {
   constructor(private readonly userRepo: UserRepository) { }
   create(createUserDto: CreateUserDto) {
-
-    return 'This action adds a new user';
+    return this.userRepo.create(createUserDto)
   }
 
   findAll() {

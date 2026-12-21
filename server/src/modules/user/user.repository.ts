@@ -27,7 +27,7 @@ export class UserRepository implements OnModuleInit {
     const { phone } = createUserDto;
     const isUserExist = await this.findByPhoneWithOutPassword(phone);
     if (isUserExist) {
-      throw new ConflictException('Phone already used');
+      throw new ConflictException('Phone already exist');
     }
     createUserDto.password = await argon2.hash(createUserDto.password);
     return this.userTable.create(createUserDto);
