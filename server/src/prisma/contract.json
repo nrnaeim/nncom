@@ -58,6 +58,13 @@
                   "kind": "scalar"
                 }
               },
+              "isVerified": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "name": {
                 "nullable": false,
                 "type": {
@@ -114,6 +121,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "isVerified": {
+                  "column": "isVerified"
                 },
                 "name": {
                   "column": "name"
@@ -173,6 +183,15 @@
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": false
+                },
+                "isVerified": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
                   "nullable": false
                 },
                 "name": {
@@ -250,7 +269,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "36475e903bba37dd5c87018ccc9c666f849a132854aa7908e00098514211870e"
+    "storageHash": "ba109e2e2d839bae87c7baad99248e8595dbba238e1fd60e42575a7c6f5652cc"
   },
   "execution": {
     "executionHash": "3f4e57fc1c12ebee12380ec7a12023a664f7ec95d5b7b0229436a2a55f7bb7b6",

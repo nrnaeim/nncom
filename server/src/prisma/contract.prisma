@@ -7,14 +7,15 @@ enum Role {
 }
 
 model User {
-  id        String   @id @onCreate(uuid(7))
-  name      String
-  email     String?  @unique
-  phone     String   @unique
-  role      Role     @default(User)
-  password  String
-  createdAt DateTime @default(now()) @onCreate(now())
-  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+  id         String   @id @onCreate(uuid(7))
+  name       String
+  email      String?  @unique
+  phone      String   @unique
+  role       Role     @default(User)
+  password   String
+  isVerified Boolean  @default(false)
+  createdAt  DateTime @default(now()) @onCreate(now())
+  updatedAt  DateTime @onCreate(now()) @onUpdate(now())
 
   @@map("users")
 }
