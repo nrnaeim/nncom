@@ -4,9 +4,7 @@ import {
   IsNotEmpty,
   IsPhoneNumber,
   IsString,
-  Max,
   MaxLength,
-  Min,
   MinLength,
 } from 'class-validator';
 import { ToLowerCase, Trim } from '../../../common/decorators.js';
