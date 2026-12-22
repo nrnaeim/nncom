@@ -27,10 +27,10 @@ export class EnvVariables {
 
   //*==== Access token =====================================
   @IsString()
-  PASETO_ACCESS_TOKEN_SECRET_KEY: string;
+  ACCESS_TOKEN_SECRET_KEY: string;
 
   @IsString()
-  PASETO_ACCESS_TOKEN_PUBLIC_KEY: string;
+  ACCESS_TOKEN_PUBLIC_KEY: string;
 
   @IsNumber()
   @IsPositive()
@@ -39,10 +39,10 @@ export class EnvVariables {
 
   //*==== Refresh token =====================================
   @IsString()
-  PASETO_REFRESH_TOKEN_SECRET_KEY: string;
+  REFRESH_TOKEN_SECRET_KEY: string;
 
   @IsString()
-  PASETO_REFRESH_TOKEN_PUBLIC_KEY: string;
+  REFRESH_TOKEN_PUBLIC_KEY: string;
 
   @IsNumber()
   @IsPositive()
