@@ -1,8 +1,8 @@
-import { db } from '../../prisma/db.js';
-import { ConflictException, Injectable, OnModuleInit } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto.js';
-import argon2 from 'argon2';
 import { log } from 'console';
+import { db } from '../../prisma/db.js';
+import { Injectable, OnModuleInit } from '@nestjs/common';
+import { CreateUserDto, UpdatePasswordDto } from './user.dto.js';
+import { UpdateBrandDto } from '../brand/dto/update-brand.dto.js';
 
 @Injectable()
 export class UserRepository implements OnModuleInit {
@@ -12,24 +12,59 @@ export class UserRepository implements OnModuleInit {
     this.userTable = db.orm.public.User;
   }
 
-  findByPhoneWithOutPassword(phone: string) {
+  //*==== Find by ID without password =====================================
+  findByIdWithOutPassword(id: string) {
     return this.userTable
-      .select('id', 'name', 'phone', 'email', 'role', 'createdAt', 'updatedAt')
+      .select('id', 'name', 'phone', 'email', 'role', "isVerified", 'createdAt', 'updatedAt')
+      .whereUnique({ id })
+      .first();
+  }
+
+  //*==== Find by ID without password =====================================
+  findByIdWithPassword(id: string) {
+    return this.userTable
+      .whereUnique({ id })
+      .first();
+  }
+
+  //*==== Find by phone with password =====================================
+  findByPhoneWithPassword(phone: string) {
+    return this.userTable
       .whereUnique({ phone })
       .first();
   }
 
-  findByPhoneWithPassword(phone: string) {
-    return this.userTable.whereUnique({ phone }).first();
+  //*==== Create user =====================================
+  create(createUserDto: CreateUserDto) {
+    return this.userTable
+      .create(createUserDto);
   }
 
-  async create(createUserDto: CreateUserDto) {
-    const { phone } = createUserDto;
-    const isUserExist = await this.findByPhoneWithOutPassword(phone);
-    if (isUserExist) {
-      throw new ConflictException('Phone already exist');
-    }
-    createUserDto.password = await argon2.hash(createUserDto.password);
-    return this.userTable.create(createUserDto);
+  //*==== Update user =====================================
+  update(id: string, updateUserDto: UpdateBrandDto) {
+    return this.userTable
+      .whereUnique({ id })
+      .updateFirst(updateUserDto)
+  }
+
+  //*==== Update password =====================================
+  updatePassword(id: string, password: string) {
+    return this.userTable
+      .whereUnique({ id })
+      .updateFirst({ password })
+  }
+
+  //*==== Find all user =====================================
+  findAll() {
+    return this.userTable
+      .select("id", "name", "email", "phone", "role", "isVerified", "createdAt", "updatedAt")
+      .all()
+  }
+
+  //*==== Delete user =====================================
+  remove(id: string) {
+    return this.userTable
+      .whereUnique({ id })
+      .deleteFirst()
   }
 }

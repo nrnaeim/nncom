@@ -1,28 +1,53 @@
-import { Injectable } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto.js';
-import { UpdateUserDto } from './dto/update-user.dto.js';
+import { log } from 'console';
+import { BadRequestException, ConflictException, Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
+import { CreateUserDto, UpdateUserDto } from './user.dto.js';
 import { UserRepository } from './user.repository.js';
+import argon2 from "argon2";
 
 @Injectable()
 export class UserService {
   constructor(private readonly userRepo: UserRepository) { }
-  create(createUserDto: CreateUserDto) {
+
+  //*==== Create user =====================================
+  async create(createUserDto: CreateUserDto) {
+    const { phone } = createUserDto;
+    const isUserExist = await this.userRepo.findByPhoneWithPassword(phone);
+    if (isUserExist) {
+      throw new ConflictException('Phone already exist');
+    }
+    createUserDto.password = await argon2.hash(createUserDto.password);
     return this.userRepo.create(createUserDto)
   }
 
+  //*==== Find all =====================================
   findAll() {
-    return `This action returns all user`;
+    return this.userRepo.findAll()
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} user`;
+  //*==== Find single user =====================================
+  findOne(id: string) {
+    return this.userRepo.findByIdWithOutPassword(id)
   }
 
-  update(id: number, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
+  //*==== Update user =====================================
+  update(id: string, updateUserDto: UpdateUserDto) {
+    return this.userRepo.update(id, updateUserDto)
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} user`;
+  //*==== Delete user =====================================
+  async remove(id: string, password: string) {
+    const user = await this.userRepo.findByIdWithPassword(id)
+    if (!user) {
+      throw new BadRequestException("Invalid user ID")
+    }
+    const isPasswordMatched = await argon2.verify(user?.password, password)
+    if (!isPasswordMatched) {
+      throw new UnauthorizedException("Password doesn't match")
+    }
+    const deletedUser = await this.userRepo.remove(id)
+    if (!deletedUser) {
+      throw new InternalServerErrorException("Something went wrong")
+    }
+    return `User delete successfull`;
   }
 }

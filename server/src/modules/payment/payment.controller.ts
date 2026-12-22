@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { PaymentService } from './payment.service.js';
-import { CreatePaymentDto } from './dto/create-payment.dto.js';
-import { UpdatePaymentDto } from './dto/update-payment.dto.js';
+import { CreatePaymentDto } from './payment.dto.js';
+
 
 @Controller('payment')
 export class PaymentController {
@@ -23,7 +23,7 @@ export class PaymentController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updatePaymentDto: UpdatePaymentDto) {
+  update(@Param('id') id: string, @Body() updatePaymentDto: string) {
     return this.paymentService.update(+id, updatePaymentDto);
   }
 
