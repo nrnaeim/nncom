@@ -1,6 +1,6 @@
 import { log, time } from 'console';
 import { PublicProtocol } from 'paseto';
-import { EnvServices } from './env.services.js';
+import { EnvService } from './env.service.js';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import {
   SignFactory,
@@ -42,40 +42,40 @@ export class TokenService implements OnModuleInit {
   private refreshTokenSecretKey: SecretKey;
   private refreshTokenPublicKey: PublicKey;
 
-  constructor(private readonly envServices: EnvServices) {}
+  constructor(private readonly envService: EnvService) { }
 
   async onModuleInit() {
     //*==== Access token related configuration =====================================
-    const accessTokenSecretKey = this.envServices.getEnv(
+    const accessTokenSecretKey = this.envService.getEnv(
       'PASETO_ACCESS_TOKEN_SECRET_KEY',
     );
     this.accessTokenSecretKey = await this.v4.ImportSecretKey(
       `k4.secret.${accessTokenSecretKey}`,
     );
-    const accessTokenPublicKey = this.envServices.getEnv(
+    const accessTokenPublicKey = this.envService.getEnv(
       'PASETO_ACCESS_TOKEN_PUBLIC_KEY',
     );
     this.accessTokenPublicKey = await this.v4.ImportPublicKey(
       `k4.public.${accessTokenPublicKey}`,
     );
-    this.accessTokenExpiresIn = this.envServices.getEnv(
+    this.accessTokenExpiresIn = this.envService.getEnv(
       'ACCESS_TOKEN_EXPIRES_IN',
     );
 
     //*==== Refresh token related configuration =====================================
-    const refreshTokenSecretKey = this.envServices.getEnv(
+    const refreshTokenSecretKey = this.envService.getEnv(
       'PASETO_REFRESH_TOKEN_SECRET_KEY',
     );
     this.refreshTokenSecretKey = await this.v4.ImportSecretKey(
       `k4.secret.${refreshTokenSecretKey}`,
     );
-    const refreshTokenPublicKey = this.envServices.getEnv(
+    const refreshTokenPublicKey = this.envService.getEnv(
       'PASETO_REFRESH_TOKEN_PUBLIC_KEY',
     );
     this.refreshTokenPublicKey = await this.v4.ImportPublicKey(
       `k4.public.${refreshTokenPublicKey}`,
     );
-    this.refreshTokenExpiresIn = this.envServices.getEnv(
+    this.refreshTokenExpiresIn = this.envService.getEnv(
       'REFRESH_TOKEN_EXPIRE_IN',
     );
   }
@@ -87,13 +87,13 @@ export class TokenService implements OnModuleInit {
     const { secretKey, expiresIn } =
       aud === 'access'
         ? {
-            secretKey: this.accessTokenSecretKey,
-            expiresIn: this.accessTokenExpiresIn,
-          }
+          secretKey: this.accessTokenSecretKey,
+          expiresIn: this.accessTokenExpiresIn,
+        }
         : {
-            secretKey: this.refreshTokenSecretKey,
-            expiresIn: this.refreshTokenExpiresIn,
-          };
+          secretKey: this.refreshTokenSecretKey,
+          expiresIn: this.refreshTokenExpiresIn,
+        };
 
     const token = await this.v4.Sign(secretKey, payload, { expiresIn });
 
