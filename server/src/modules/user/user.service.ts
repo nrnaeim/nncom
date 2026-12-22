@@ -11,7 +11,7 @@ export class UserService {
   //*==== Create user =====================================
   async create(createUserDto: CreateUserDto) {
     const { phone } = createUserDto;
-    const isUserExist = await this.userRepo.findByPhoneWithPassword(phone);
+    const isUserExist = await this.userRepo.findByUniqeWithOutPassword(phone);
     if (isUserExist) {
       throw new ConflictException('Phone already exist');
     }
@@ -26,7 +26,7 @@ export class UserService {
 
   //*==== Find single user =====================================
   findOne(id: string) {
-    return this.userRepo.findByIdWithOutPassword(id)
+    return this.userRepo.findByUniqeWithOutPassword(id)
   }
 
   //*==== Update user =====================================
@@ -36,7 +36,7 @@ export class UserService {
 
   //*==== Delete user =====================================
   async remove(id: string, password: string) {
-    const user = await this.userRepo.findByIdWithPassword(id)
+    const user = await this.userRepo.findByUniqeWithPassword(id)
     if (!user) {
       throw new BadRequestException("Invalid user ID")
     }
