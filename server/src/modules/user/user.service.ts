@@ -1,12 +1,15 @@
 import { log } from 'console';
-import { BadRequestException, ConflictException, Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
-import { CreateUserDto, UpdateUserDto } from './user.dto.js';
 import { UserRepository } from './user.repository.js';
-import argon2 from "argon2";
+import { CreateUserDto, UpdateUserDto } from './user.dto.js';
+import { PasswordService } from '../../security/password.service.js';
+import { BadRequestException, ConflictException, Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
 
 @Injectable()
 export class UserService {
-  constructor(private readonly userRepo: UserRepository) { }
+  constructor(
+    private readonly userRepo: UserRepository,
+    private readonly passwordService: PasswordService
+  ) { }
 
   //*==== Create user =====================================
   async create(createUserDto: CreateUserDto) {
@@ -15,7 +18,7 @@ export class UserService {
     if (isUserExist) {
       throw new ConflictException('Phone already exist');
     }
-    createUserDto.password = await argon2.hash(createUserDto.password);
+    createUserDto.password = await this.passwordService.hash(createUserDto.password);
     return this.userRepo.create(createUserDto)
   }
 
@@ -40,7 +43,7 @@ export class UserService {
     if (!user) {
       throw new BadRequestException("Invalid user ID")
     }
-    const isPasswordMatched = await argon2.verify(user?.password, password)
+    const isPasswordMatched = await this.passwordService.verify(user?.password, password)
     if (!isPasswordMatched) {
       throw new UnauthorizedException("Password doesn't match")
     }
