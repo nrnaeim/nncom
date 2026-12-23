@@ -26,6 +26,8 @@ export class EnvVariables {
   DATABASE_URL: string;
   @IsString()
   ARGON2_SECRET: string;
+  @IsString()
+  COOKEI_SECRET: string
 
   //*==== Access token =====================================
   @IsString()
