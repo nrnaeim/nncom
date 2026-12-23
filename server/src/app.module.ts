@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './config/config.js';
 import { UserModule } from './modules/user/user.module.js';
@@ -8,6 +8,7 @@ import { CartModule } from './modules/cart/cart.module.js';
 import { CategoryModule } from './modules/category/category.module.js';
 import { OrderModule } from './modules/order/order.module.js';
 import { PaymentModule } from './modules/payment/payment.module.js';
+import { LoggerMiddleware } from './common/logger.middleware.js';
 
 @Module({
   imports: [
@@ -24,4 +25,14 @@ import { PaymentModule } from './modules/payment/payment.module.js';
     UserModule,
   ]
 })
-export class AppModule { }
+
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(LoggerMiddleware)
+      .forRoutes({
+        path: "/*splat",
+        method: RequestMethod.ALL
+      })
+  }
+}
