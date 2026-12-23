@@ -59,5 +59,19 @@
     "source-map-support": "^0.5.21",
     "supertest": "^7.0.0",
     "typescript": "^6.0.2"
+  },
+  "imports": {
+    "#common/*": "./src/common/*.ts",
+    "#config/*": "./src/config/*.ts",
+    "#prisma/*": "./src/prisma/*.ts",
+    "#security/*": "./src/security/*.ts",
+    "#modules/*": "./src/modules/*.ts",
+    "#auth/*": "./src/modules/auth/*.ts",
+    "#brand/*": "./src/modules/brand/*.ts",
+    "#cart/*": "./src/modules/cart/*.ts",
+    "#category/*": "./src/modules/category/*.ts",
+    "#order/*": "./src/modules/order/*.ts",
+    "#payment/*": "./src/modules/payment/*.ts",
+    "#user/*": "./src/modules/user/*.ts"
   }
 }
