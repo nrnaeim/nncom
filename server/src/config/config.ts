@@ -33,7 +33,7 @@ export class EnvVariables {
   @IsString()
   ACCESS_TOKEN_PUBLIC_KEY: string;
   @IsString()
-  ACCESS_TOKEN_EXPIRES_IN: number;
+  ACCESS_TOKEN_EXPIRES_IN: string;
 
   //*==== Refresh token =====================================
   @IsString()
@@ -41,7 +41,7 @@ export class EnvVariables {
   @IsString()
   REFRESH_TOKEN_PUBLIC_KEY: string;
   @IsString()
-  REFRESH_TOKEN_EXPIRE_IN: number;
+  REFRESH_TOKEN_EXPIRE_IN: string;
 }
 
 export function validateEnv(config: Record<string, unknown>) {
