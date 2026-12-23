@@ -8,6 +8,7 @@ import {
   ImportPublicKeyFactory,
   ImportSecretKeyFactory,
 } from 'paseto/v4/public';
+import ms, { StringValue } from 'ms';
 
 type Role = 'super' | 'admin' | 'user';
 type Audience = 'access' | 'refresh';
@@ -45,7 +46,7 @@ export class TokenService {
   async signAccessToken(payload: Payload) {
     const secretKey = this.envService.getEnv('ACCESS_TOKEN_SECRET_KEY');
     const cryptoKey = await this.importSecretKey(secretKey)
-    const expiresIn = this.envService.getEnv('ACCESS_TOKEN_EXPIRES_IN');
+    const expiresIn = ms(this.envService.getEnv('ACCESS_TOKEN_EXPIRES_IN') as StringValue);
     const token = await this.v4.Sign(
       cryptoKey,
       { ...payload, aud: "access" },
@@ -66,7 +67,7 @@ export class TokenService {
   async signRefreshToken(payload: Payload) {
     const secretKey = this.envService.getEnv('REFRESH_TOKEN_SECRET_KEY',);
     const cryptoKey = await this.importSecretKey(secretKey)
-    const expiresIn = this.envService.getEnv('REFRESH_TOKEN_EXPIRE_IN');
+    const expiresIn = ms(this.envService.getEnv('REFRESH_TOKEN_EXPIRE_IN') as StringValue) / 1000
     const token = await this.v4
       .Sign(cryptoKey, { ...payload, aud: "refresh" }, { expiresIn });
     return token.slice(10);
