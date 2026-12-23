@@ -24,32 +24,23 @@ export class EnvVariables {
 
   @IsString()
   DATABASE_URL: string;
-
   @IsString()
   ARGON2_SECRET: string;
 
   //*==== Access token =====================================
   @IsString()
   ACCESS_TOKEN_SECRET_KEY: string;
-
   @IsString()
   ACCESS_TOKEN_PUBLIC_KEY: string;
-
-  @IsNumber()
-  @IsPositive()
-  @Transform(({ value }) => (typeof value === 'number' ? Number(value) : value))
+  @IsString()
   ACCESS_TOKEN_EXPIRES_IN: number;
 
   //*==== Refresh token =====================================
   @IsString()
   REFRESH_TOKEN_SECRET_KEY: string;
-
   @IsString()
   REFRESH_TOKEN_PUBLIC_KEY: string;
-
-  @IsNumber()
-  @IsPositive()
-  @Transform(({ value }) => (typeof value === 'number' ? Number(value) : value))
+  @IsString()
   REFRESH_TOKEN_EXPIRE_IN: number;
 }
 
