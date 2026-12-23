@@ -1,8 +1,12 @@
+import { UserModule } from '@modules/user/user.module.js';
 import { Module } from '@nestjs/common';
-import { AuthService } from './auth.service.js';
+import { SecurityModule } from '@security/security.module.js';
 import { AuthController } from './auth.controller.js';
+import { AuthService } from './auth.service.js';
+
 
 @Module({
+  imports: [SecurityModule, UserModule],
   controllers: [AuthController],
   providers: [AuthService],
 })

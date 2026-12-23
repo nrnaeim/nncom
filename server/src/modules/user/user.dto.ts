@@ -7,8 +7,8 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { ToLowerCase, Trim } from '../../common/decorators.js';
 import { PartialType, PickType, OmitType } from "@nestjs/mapped-types"
+import { ToLowerCase, Trim } from '@common/decorators.js';
 
 export enum Role {
   Super = 'super',
@@ -51,6 +51,13 @@ export class UpdateUserDto extends PartialType(
 export class UpdatePasswordDto extends PartialType(
   PickType(CreateUserDto, ["password"]))
 { }
+
+export class TokenPayload extends PartialType(
+  PickType(CreateUserDto, ["name", "email", "role"])
+) {
+  @IsString()
+  sub: string
+}
 
 
 

@@ -17,6 +17,20 @@
     "strict": true,
     "strictPropertyInitialization": false,
     "types": ["node"],
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "paths": {
+      "@common/*": ["./src/common/*"],
+      "@config/*": ["./src/config/*"],
+      "@prisma/*": ["./src/prisma/*"],
+      "@security/*": ["./src/security/*"],
+      "@modules/*": ["./src/modules/*"],
+      "@auth/*": ["./src/modules/auth/*"],
+      "@brand/*": ["./src/modules/brand/*"],
+      "@cart/*": ["./src/modules/cart/*"],
+      "@category/*": ["./src/modules/category/*"],
+      "@order/*": ["./src/modules/order/*"],
+      "@payment/*": ["./src/modules/payment/*"],
+      "@user/*": ["./src/modules/user/*"]
+    }
   }
 }

@@ -1,28 +1,16 @@
 import { log, time } from 'console';
-import { PublicProtocol } from 'paseto';
-import { EnvService } from './env.service.js';
+import ms, { StringValue } from 'ms';
 import { Injectable } from '@nestjs/common';
+import { EnvService } from './env.service.js';
+import { PublicProtocol, TokenResult } from 'paseto';
 import {
   SignFactory,
   VerifyFactory,
   ImportPublicKeyFactory,
   ImportSecretKeyFactory,
 } from 'paseto/v4/public';
-import ms, { StringValue } from 'ms';
+import { TokenPayload } from '../modules/user/user.dto.js';
 
-type Role = 'super' | 'admin' | 'user';
-type Audience = 'access' | 'refresh';
-
-type Payload = {
-  sub: string;
-  role: Role;
-  aud?: Audience;
-};
-
-type Claims = Payload & {
-  iat: string;
-  exp: string;
-};
 
 @Injectable()
 export class TokenService {
@@ -34,16 +22,16 @@ export class TokenService {
   );
   constructor(private readonly envService: EnvService) { }
   //*==== Import secret key =====================================
-  importSecretKey(key: string) {
+  private importSecretKey(key: string) {
     return this.v4.ImportSecretKey(`k4.secret.${key}`,)
   }
   //*==== Import public key =====================================
-  importPublicKey(key: string) {
+  private importPublicKey(key: string) {
     return this.v4.ImportPublicKey(`k4.public.${key}`,)
   }
 
   //*==== Sign access token =====================================
-  async signAccessToken(payload: Payload) {
+  async signAccessToken(payload: TokenPayload) {
     const secretKey = this.envService.getEnv('ACCESS_TOKEN_SECRET_KEY');
     const cryptoKey = await this.importSecretKey(secretKey)
     const expiresIn = ms(this.envService.getEnv('ACCESS_TOKEN_EXPIRES_IN') as StringValue);
@@ -58,13 +46,13 @@ export class TokenService {
   async verifyAccessToken(token: string) {
     const publicKey = this.envService.getEnv('ACCESS_TOKEN_PUBLIC_KEY');
     const cryptoKey = await this.importPublicKey(publicKey)
-    const { claims: payload } = await this.v4
-      .Verify(cryptoKey, `v4.public.${token}`);
-    return payload as Claims;
+    const { claims } = await this.v4
+      .Verify<TokenResult<TokenPayload>>(cryptoKey, `v4.public.${token}`);
+    return claims
   }
 
   //*==== Sign refresh token =====================================
-  async signRefreshToken(payload: Payload) {
+  async signRefreshToken(payload: TokenPayload) {
     const secretKey = this.envService.getEnv('REFRESH_TOKEN_SECRET_KEY',);
     const cryptoKey = await this.importSecretKey(secretKey)
     const expiresIn = ms(this.envService.getEnv('REFRESH_TOKEN_EXPIRE_IN') as StringValue) / 1000
@@ -78,7 +66,7 @@ export class TokenService {
     const publicKey = this.envService.getEnv('REFRESH_TOKEN_PUBLIC_KEY');
     const cryptoKey = await this.importPublicKey(publicKey);
     const { claims: payload } = await this.v4
-      .Verify(cryptoKey, `v4.public.${token}`);
-    return payload as Claims;
+      .Verify(cryptoKey, `v4.public.${token}`, { audience: "refresh" });
+    return payload
   }
 }

@@ -1,9 +1,8 @@
-import { log } from 'console';
-import { db } from '../../prisma/db.js';
-import { Injectable } from '@nestjs/common';
-import { CreateUserDto, UpdatePasswordDto } from './user.dto.js';
-import { UpdateBrandDto } from '../brand/dto/update-brand.dto.js';
-import { or } from '@prisma/orm-family-sql/orm-client';
+import { Injectable } from "@nestjs/common";
+import { db } from "@prisma/db.js";
+import { CreateUserDto, UpdateUserDto } from "./user.dto.js";
+import { or } from "@prisma/orm-family-sql/orm-client";
+
 
 @Injectable()
 export class UserRepository {
@@ -37,7 +36,7 @@ export class UserRepository {
       .create(createUserDto);
   }
   //*==== Update user =====================================
-  update(id: string, updateUserDto: UpdateBrandDto) {
+  update(id: string, updateUserDto: UpdateUserDto) {
     return this.userTable
       .whereUnique({ id })
       .updateFirst(updateUserDto)
