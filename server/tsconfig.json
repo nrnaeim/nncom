@@ -23,6 +23,7 @@
       "@config/*": ["./src/config/*"],
       "@prisma/*": ["./src/prisma/*"],
       "@security/*": ["./src/security/*"],
+      "@utils/*": ["./src/utils/*"],
       "@modules/*": ["./src/modules/*"],
       "@auth/*": ["./src/modules/auth/*"],
       "@brand/*": ["./src/modules/brand/*"],
