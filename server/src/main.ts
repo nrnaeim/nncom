@@ -3,6 +3,8 @@ import { AppModule } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
 import cookieParser from "cookie-parser"
 import { log } from 'console';
+import { HttpExceptionFilter } from '@common/exception.filter.js';
+import { UtilsService } from '@utils/utils.service.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -15,7 +17,7 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
     }),
   );
-
+  app.useGlobalFilters(new HttpExceptionFilter())
   const PORT = process.env.PORT ?? 3000;
   await app.listen(PORT, () =>
     log(`Server running on http://localhost:${PORT}`),
