@@ -9,8 +9,6 @@ import { CategoryModule } from './modules/category/category.module.js';
 import { OrderModule } from './modules/order/order.module.js';
 import { PaymentModule } from './modules/payment/payment.module.js';
 import { LoggerMiddleware } from './common/logger.middleware.js';
-import { UtilsModule } from '@utils/utils.module.js';
-
 
 @Module({
   imports: [
@@ -18,7 +16,6 @@ import { UtilsModule } from '@utils/utils.module.js';
       isGlobal: true,
       validate: validateEnv,
     }),
-    UtilsModule,
     AuthModule,
     BrandModule,
     CartModule,
