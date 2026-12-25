@@ -1,15 +1,17 @@
-import { log, time } from 'console';
 import ms, { StringValue } from 'ms';
-import { Injectable } from '@nestjs/common';
 import { EnvService } from './env.service.js';
-import { PublicProtocol, TokenResult } from 'paseto';
+import { UtilsService } from '@utils/utils.service.js';
+import { InvalidTokenError, PublicProtocol } from 'paseto';
+import { ERROR_MESSAGES as EM } from '@common/error-message.js';
+import { SignTokenDto, ClaimsTokenDto } from './dto/token.dto.js';
+import { Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
 import {
   SignFactory,
   VerifyFactory,
   ImportPublicKeyFactory,
   ImportSecretKeyFactory,
 } from 'paseto/v4/public';
-import { TokenPayload } from '../modules/user/user.dto.js';
+
 
 
 @Injectable()
@@ -20,53 +22,84 @@ export class TokenService {
     ImportPublicKeyFactory,
     ImportSecretKeyFactory,
   );
-  constructor(private readonly envService: EnvService) { }
-  //*==== Import secret key =====================================
-  private importSecretKey(key: string) {
-    return this.v4.ImportSecretKey(`k4.secret.${key}`,)
-  }
-  //*==== Import public key =====================================
-  private importPublicKey(key: string) {
-    return this.v4.ImportPublicKey(`k4.public.${key}`,)
+  constructor(
+    private readonly envService: EnvService,
+    private readonly utilsService: UtilsService
+  ) { }
+
+  //*==== Import secret and public key =====================================
+  private readonly import = {
+    secretKey: (key: string) => this.v4.ImportSecretKey(`k4.secret.${key}`),
+    publicLey: (key: string) => this.v4.ImportPublicKey(`k4.public.${key} `)
   }
 
-  //*==== Sign access token =====================================
-  async signAccessToken(payload: TokenPayload) {
-    const secretKey = this.envService.getEnv('ACCESS_TOKEN_SECRET_KEY');
-    const cryptoKey = await this.importSecretKey(secretKey)
-    const expiresIn = ms(this.envService.getEnv('ACCESS_TOKEN_EXPIRES_IN') as StringValue);
-    const token = await this.v4.Sign(
-      cryptoKey,
-      { ...payload, aud: "access" },
-      { expiresIn });
-    return token.slice(10);
+  //*==== Access token sign and verify =====================================
+  readonly accessToken = {
+    //*==== Sign token =====================================
+    sign: async (payload: SignTokenDto) => {
+      const secretKey = this.envService.getEnv('ACCESS_TOKEN_SECRET_KEY');
+      const cryptoKey = await this.import.secretKey(secretKey)
+      const expiresIn = ms(this.envService.getEnv('ACCESS_TOKEN_EXPIRES_IN') as StringValue);
+      try {
+        const token = await this.v4.Sign(
+          cryptoKey,
+          { ...payload, aud: "access" },
+          { expiresIn });
+        return token.slice(10);
+      } catch (error) {
+        throw new InternalServerErrorException(EM.GENERAL.INTERNAL_ERROR)
+      }
+    },
+
+    //*==== Verify token =====================================
+    verify: async (token: string) => {
+      const publicKey = this.envService.getEnv('ACCESS_TOKEN_PUBLIC_KEY');
+      const cryptoKey = await this.import.publicLey(publicKey)
+      try {
+        const { claims } = await this.v4
+          .Verify(cryptoKey, `v4.public.${token} `);
+        return this.utilsService.shapeObject(ClaimsTokenDto, claims)
+      } catch (error) {
+        if (error instanceof InvalidTokenError) {
+          throw new UnauthorizedException(EM.AUTH.INVALID_TOKEN)
+        } else {
+          throw new InternalServerErrorException(EM.GENERAL.INTERNAL_ERROR)
+        }
+      }
+    }
   }
 
-  //*==== Verify access token =====================================
-  async verifyAccessToken(token: string) {
-    const publicKey = this.envService.getEnv('ACCESS_TOKEN_PUBLIC_KEY');
-    const cryptoKey = await this.importPublicKey(publicKey)
-    const { claims } = await this.v4
-      .Verify<TokenResult<TokenPayload>>(cryptoKey, `v4.public.${token}`);
-    return claims
-  }
+  //*==== Refresh token sign and verify =====================================
+  readonly refreshToken = {
+    //*==== Sign token =====================================
+    sign: async (payload: SignTokenDto) => {
+      const secretKey = this.envService.getEnv('REFRESH_TOKEN_SECRET_KEY',);
+      const cryptoKey = await this.import.secretKey(secretKey)
+      const expiresIn = ms(this.envService.getEnv('REFRESH_TOKEN_EXPIRE_IN') as StringValue) / 1000
+      try {
+        const token = await this.v4
+          .Sign(cryptoKey, { ...payload, aud: "refresh" }, { expiresIn });
+        return token.slice(10);
+      } catch (error) {
+        throw new InternalServerErrorException(EM.GENERAL.INTERNAL_ERROR)
+      }
+    },
 
-  //*==== Sign refresh token =====================================
-  async signRefreshToken(payload: TokenPayload) {
-    const secretKey = this.envService.getEnv('REFRESH_TOKEN_SECRET_KEY',);
-    const cryptoKey = await this.importSecretKey(secretKey)
-    const expiresIn = ms(this.envService.getEnv('REFRESH_TOKEN_EXPIRE_IN') as StringValue) / 1000
-    const token = await this.v4
-      .Sign(cryptoKey, { ...payload, aud: "refresh" }, { expiresIn });
-    return token.slice(10);
-  }
-
-  //*==== Verify refresh token =====================================
-  async verifyRefreshToken(token: string) {
-    const publicKey = this.envService.getEnv('REFRESH_TOKEN_PUBLIC_KEY');
-    const cryptoKey = await this.importPublicKey(publicKey);
-    const { claims: payload } = await this.v4
-      .Verify(cryptoKey, `v4.public.${token}`, { audience: "refresh" });
-    return payload
+    //*==== Verify token =====================================
+    verify: async (token: string) => {
+      const publicKey = this.envService.getEnv('REFRESH_TOKEN_PUBLIC_KEY');
+      const cryptoKey = await this.import.publicLey(publicKey);
+      try {
+        const { claims } = await this.v4
+          .Verify(cryptoKey, `v4.public.${token} `, { audience: "refresh" });
+        return this.utilsService.shapeObject(ClaimsTokenDto, claims)
+      } catch (error) {
+        if (error instanceof InvalidTokenError) {
+          throw new UnauthorizedException(EM.AUTH.INVALID_TOKEN)
+        } else {
+          throw new InternalServerErrorException(EM.GENERAL.INTERNAL_ERROR)
+        }
+      }
+    }
   }
 }
