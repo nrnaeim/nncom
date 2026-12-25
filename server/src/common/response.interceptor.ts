@@ -1,13 +1,22 @@
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from "@nestjs/common";
-import { map } from "rxjs";
+import { Observable, tap } from "rxjs";
+
+interface Response<T> {
+    success: boolean
+    message: string
+    data?: T
+}
 
 @Injectable()
-export class ResponseInterceptor implements NestInterceptor {
-    intercept(context: ExecutionContext, next: CallHandler<any>) {
+export class ResponseInterceptor<T> implements NestInterceptor<T, Response<T>> {
+    intercept(context: ExecutionContext, next: CallHandler): Observable<Response<T>> {
         return next
             .handle()
             .pipe(
-                map(data => ({ success: true, ...data }))
+                tap(response => {
+                    response.success = true
+                    return response
+                })
             )
     }
 }
